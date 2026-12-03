@@ -26,6 +26,11 @@ endfunction()
 add_library(sensor_protocol INTERFACE)
 target_include_directories(sensor_protocol INTERFACE Core/Src/Impl)
 
+# The protocol on the PC, no board: build/protocol_demo plays a fixed session, or the requests given in hex.
+add_executable(protocol_demo tests/protocol_demo.cpp)
+target_link_libraries(protocol_demo PRIVATE sensor_protocol)
+warn_as_errors(protocol_demo)
+
 if(BUILD_TESTING)
     enable_testing()
 
@@ -35,6 +40,15 @@ if(BUILD_TESTING)
     warn_as_errors(communication_manager_tests)
 
     add_test(NAME communication_manager_tests COMMAND communication_manager_tests)
+    # The demo is judged by what it prints: the default session reads 1000, then fills all six sensors.
+    add_test(NAME protocol_demo_session COMMAND protocol_demo)
+    set_tests_properties(protocol_demo_session PROPERTIES
+        PASS_REGULAR_EXPRESSION "<- 02 E8 03 00 00 00 00 00   transparent threshold = 1000.*= 0x3F")
+    add_test(NAME protocol_demo_arguments COMMAND protocol_demo "03 F4 01" 02)
+    set_tests_properties(protocol_demo_arguments PROPERTIES
+        PASS_REGULAR_EXPRESSION "set to 500.*<- 02 F4 01 00 00 00 00 00")
+    add_test(NAME protocol_demo_rejects_bad_hex COMMAND protocol_demo zz)
+    set_tests_properties(protocol_demo_rejects_bad_hex PROPERTIES WILL_FAIL TRUE)
     # The manual list is judged where every other file is judged (section 9).
     add_test(
         NAME manual_list

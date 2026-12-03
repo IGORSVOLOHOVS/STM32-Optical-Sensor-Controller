@@ -11,6 +11,33 @@ debouncing) is not written yet. The code is from November 2025.
 
 ---
 
+## Try it without keys / hardware
+
+No board, ST-LINK, account or key: the protocol handler runs on the PC with the
+simulated ADC (`AdcStub`, synthetic readings) and a transport that is a buffer.
+Needs CMake 3.20+, Ninja, g++ with C++20, and Python with pytest for the
+`manual_list` check. In bash or cmd, from the repository root:
+
+```
+cmake -B build -G Ninja -DCMAKE_CXX_COMPILER=g++ && cmake --build build && ctest --test-dir build --output-on-failure && build/protocol_demo
+```
+
+ctest ends with `100% tests passed`; `ctest --test-dir build -V` also prints the
+name of every check. `protocol_demo` then plays a fixed session of 8-byte
+requests and prints each reply, for example
+
+```
+-> 02 00 00 00 00 00 00 00   read  transparent threshold
+<- 02 E8 03 00 00 00 00 00   transparent threshold = 1000
+```
+
+and the six `AdcStub` readings behind each ADC read. Your own requests go in hex,
+one per argument (`build/protocol_demo "03 F4 01" 02`), or one per line on stdin
+(`build/protocol_demo -`). The demo is `tests/protocol_demo.cpp`; the firmware
+does not include it.
+
+---
+
 ## Hardware
 
 | | |
@@ -77,6 +104,7 @@ Core/Src/Impl/Utils/Logger.hpp                       logging over USART2
 Core/Src/Impl/main.cpp                               cpp_main, called from the CubeMX main.c
 Core/, Drivers/                                      STM32CubeMX code, the HAL and CMSIS
 tests/communication_manager_test.cpp                 host tests
+tests/protocol_demo.cpp                              host demo of the protocol, no board
 tests/ArduinoTester/ArduinoTester.ino                bench stimulus over UART
 OpticManager.ioc                                     the STM32CubeMX project
 ARCHITECTURE.md                                      diagrams and design notes

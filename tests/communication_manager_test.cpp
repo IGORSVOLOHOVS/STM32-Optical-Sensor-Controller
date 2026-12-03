@@ -280,23 +280,38 @@ void withALowerThresholdTheAdcStubFillsEverySensorForNineReads() {
 
 }  // namespace
 
+// Each check by name, so ctest --output-on-failure -V shows what ran.
+struct NamedCheck {
+    const char *name;
+    void (*run)();
+};
+
 int main() {
-    theDefaultSettingsAreTheDocumentedOnes();
-    isValidRejectsEachBrokenOrdering();
-    initReachesTheTransport();
-    nothingPendingMeansNothingSent();
-    aFailedReceiveSendsNothing();
-    everyReplyIsEightBytesAndEchoesByteZero();
-    readingTheAdcPacksTheFirstThreeChannelsLittleEndian();
-    writingTheAdcCommandOnlyEchoes();
-    eachWritableSettingRoundTrips();
-    aWriteChangesNoOtherSetting();
-    sensorStatesSetOneBitPerChannelAboveTheNontransparentThreshold();
-    sensorStatesCannotBeWritten();
-    unknownCommandsAreEchoedAndChangeNothing();
-    theAdcStubTogglesEveryTenReads();
-    withTheAdcStubAndTheDefaultsNoSensorIsEverFull();
-    withALowerThresholdTheAdcStubFillsEverySensorForNineReads();
+    const std::array<NamedCheck, 16> checks{{
+        {"theDefaultSettingsAreTheDocumentedOnes", theDefaultSettingsAreTheDocumentedOnes},
+        {"isValidRejectsEachBrokenOrdering", isValidRejectsEachBrokenOrdering},
+        {"initReachesTheTransport", initReachesTheTransport},
+        {"nothingPendingMeansNothingSent", nothingPendingMeansNothingSent},
+        {"aFailedReceiveSendsNothing", aFailedReceiveSendsNothing},
+        {"everyReplyIsEightBytesAndEchoesByteZero", everyReplyIsEightBytesAndEchoesByteZero},
+        {"readingTheAdcPacksTheFirstThreeChannelsLittleEndian", readingTheAdcPacksTheFirstThreeChannelsLittleEndian},
+        {"writingTheAdcCommandOnlyEchoes", writingTheAdcCommandOnlyEchoes},
+        {"eachWritableSettingRoundTrips", eachWritableSettingRoundTrips},
+        {"aWriteChangesNoOtherSetting", aWriteChangesNoOtherSetting},
+        {"sensorStatesSetOneBitPerChannelAboveTheNontransparentThreshold",
+         sensorStatesSetOneBitPerChannelAboveTheNontransparentThreshold},
+        {"sensorStatesCannotBeWritten", sensorStatesCannotBeWritten},
+        {"unknownCommandsAreEchoedAndChangeNothing", unknownCommandsAreEchoedAndChangeNothing},
+        {"theAdcStubTogglesEveryTenReads", theAdcStubTogglesEveryTenReads},
+        {"withTheAdcStubAndTheDefaultsNoSensorIsEverFull", withTheAdcStubAndTheDefaultsNoSensorIsEverFull},
+        {"withALowerThresholdTheAdcStubFillsEverySensorForNineReads",
+         withALowerThresholdTheAdcStubFillsEverySensorForNineReads},
+    }};
+    for (const NamedCheck &item : checks) {
+        const int before = failures;
+        item.run();
+        std::printf("%s %s\n", failures == before ? "ok  " : "FAIL", item.name);
+    }
     if (failures == 0) {
         std::printf("all checks passed\n");
     }
